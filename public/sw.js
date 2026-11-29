@@ -33,8 +33,8 @@ self.addEventListener("push", (event) => {
             data.body ||
             "Terdapat pembaruan data stok buah.",
 
-        icon: data.icon || "/images/logo.png",
-        badge: data.badge || "/images/logo.png",
+        icon: data.icon || "/icons/icon-192.png",
+        badge: data.badge || "/icons/icon-192.png",
 
         data: {
             url: data.url || data.link || "/stok",

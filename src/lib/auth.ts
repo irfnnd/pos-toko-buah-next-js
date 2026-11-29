@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { db } from "@/lib/db";
 
 const SECRET_KEY = new TextEncoder().encode(
   process.env.JWT_SECRET || "pos-toko-buah-super-secret-jwt-key-2026"
@@ -54,11 +55,31 @@ export async function getSession(): Promise<SessionUser | null> {
     if (!token) return null;
 
     const { payload } = await jwtVerify(token, SECRET_KEY);
+    const id = payload.id as string;
+    if (!id) return null;
+
+    // Validate that the user actually exists in the connected database
+    const user = await db.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        role: true,
+        status: true,
+      },
+    });
+
+    if (!user || user.status !== "ACTIVE") {
+      cookieStore.delete(COOKIE_NAME);
+      return null;
+    }
+
     return {
-      id: payload.id as string,
-      username: payload.username as string,
-      name: payload.name as string,
-      role: payload.role as "ADMIN" | "KASIR",
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      role: user.role,
     };
   } catch {
     return null;

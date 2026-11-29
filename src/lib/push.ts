@@ -3,17 +3,24 @@ import { db } from "@/lib/db";
 import { getExpiryStatus, getRemainingDays } from "@/lib/utils/expiry";
 import { NotificationType } from "@prisma/client";
 
-// Configure web-push with VAPID credentials
-const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-const privateKey = process.env.VAPID_PRIVATE_KEY;
-const subject = process.env.VAPID_SUBJECT || "mailto:admin@tokobuah.com";
+// Configure web-push with VAPID credentials lazily and safely
+let vapidConfigured = false;
 
-if (publicKey && privateKey) {
-  try {
-    setVapidDetails(subject, publicKey, privateKey);
-  } catch (err) {
-    console.error("Failed to initialize VAPID details:", err);
+function ensureVapidConfigured(): void {
+  if (vapidConfigured) return;
+
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
+  const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
+  const subject = (process.env.VAPID_SUBJECT || "mailto:admin@tokobuah.com").trim();
+
+  if (!publicKey || !privateKey) {
+    throw new Error(
+      "Kunci VAPID (NEXT_PUBLIC_VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY) belum dikonfigurasi."
+    );
   }
+
+  setVapidDetails(subject, publicKey, privateKey);
+  vapidConfigured = true;
 }
 
 export interface PushPayload {
@@ -46,6 +53,7 @@ export async function sendPushToSubscription(
   };
 
   try {
+    ensureVapidConfigured();
     await sendNotification(
       pushSubscription,
       JSON.stringify({
@@ -53,7 +61,7 @@ export async function sendPushToSubscription(
         message: payload.message,
         url: payload.link || "/stok",
         tag: payload.tag || "pos-stock-alert",
-        icon: payload.icon || "/images/logo.png",
+        icon: payload.icon || "/icons/icon-192.png",
       })
     );
     return true;
@@ -65,9 +73,13 @@ export async function sendPushToSubscription(
         await db.pushSubscription.delete({
           where: { id: subscription.id },
         });
-      } catch (delErr) {
+      } catch {
         // Ignore delete error
       }
+    } else if (error?.statusCode === 401 || error?.statusCode === 403) {
+      console.error(
+        `VAPID key mismatch or unauthorized (${error.statusCode}) for subscription ${subscription.id || subscription.endpoint}.`
+      );
     } else {
       console.error("Failed to send push notification to subscription:", error);
     }
@@ -229,11 +241,16 @@ export async function checkAndDispatchStockAlertPush() {
     };
   }
 
-  let totalSent = 0;
-  for (const alert of alerts) {
-    const res = await sendPushNotificationToAll(alert);
-    totalSent += res.sent;
-  }
+  const dispatchResults = await Promise.allSettled(
+    alerts.map((alert) => sendPushNotificationToAll(alert))
+  );
+
+  const totalSent = dispatchResults.reduce((sum, res) => {
+    if (res.status === "fulfilled") {
+      return sum + res.value.sent;
+    }
+    return sum;
+  }, 0);
 
   return {
     success: true,

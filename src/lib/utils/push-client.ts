@@ -85,14 +85,30 @@ export async function subscribeDeviceToPush(): Promise<{
       return { success: false, error: "Gagal mendaftarkan Service Worker." };
     }
 
-    const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
     if (!vapidPublicKey) {
       return { success: false, error: "Kunci VAPID belum dikonfigurasi di server." };
     }
 
-    // 3. Subscribe with PushManager
+    // 3. Subscribe with PushManager (replace if VAPID applicationServerKey changed)
     const convertedKey = urlBase64ToUint8Array(vapidPublicKey);
     let subscription = await registration.pushManager.getSubscription();
+
+    if (subscription) {
+      const existingKeyBuffer = subscription.options?.applicationServerKey;
+      const existingKeyBytes = existingKeyBuffer ? new Uint8Array(existingKeyBuffer) : null;
+      const keyMatches =
+        existingKeyBytes !== null &&
+        existingKeyBytes.length === convertedKey.length &&
+        existingKeyBytes.every((val, idx) => val === convertedKey[idx]);
+
+      if (!keyMatches) {
+        const oldEndpoint = subscription.endpoint;
+        await subscription.unsubscribe();
+        await deletePushSubscriptionAction(oldEndpoint).catch(() => {});
+        subscription = null;
+      }
+    }
 
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
