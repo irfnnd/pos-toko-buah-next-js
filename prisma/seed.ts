@@ -78,116 +78,126 @@ async function main() {
 
   console.log("✅ Suppliers created: 3 suppliers");
 
-  // 3. Create Fruits
+  // 3. Create Fruits (nama buah saja + imageUrl)
   const fruitsData = [
     {
       code: "FRU-001",
-      name: "Apel Fuji Super",
+      name: "Apel",
       unit: "Kg",
       defaultBuyPrice: 32000,
       sellPrice: 45000,
       currentStock: 45,
       minStock: 10,
       defaultShelfLifeDays: 14,
+      imageUrl: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-002",
-      name: "Jeruk Medan Manis",
+      name: "Jeruk",
       unit: "Kg",
       defaultBuyPrice: 22000,
       sellPrice: 32000,
       currentStock: 35,
       minStock: 10,
       defaultShelfLifeDays: 10,
+      imageUrl: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-003",
-      name: "Mangga Harum Manis",
+      name: "Mangga",
       unit: "Kg",
       defaultBuyPrice: 25000,
       sellPrice: 38000,
       currentStock: 30,
       minStock: 8,
       defaultShelfLifeDays: 7,
+      imageUrl: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-004",
-      name: "Pisang Sunpride",
+      name: "Pisang",
       unit: "Ikat",
       defaultBuyPrice: 18000,
       sellPrice: 25000,
       currentStock: 25,
       minStock: 5,
       defaultShelfLifeDays: 5,
+      imageUrl: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-005",
-      name: "Semangka Merah Tanpa Biji",
+      name: "Semangka",
       unit: "Kg",
       defaultBuyPrice: 8000,
       sellPrice: 14000,
       currentStock: 60,
       minStock: 15,
       defaultShelfLifeDays: 12,
+      imageUrl: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-006",
-      name: "Melon Hijau Sweet",
+      name: "Melon",
       unit: "Kg",
       defaultBuyPrice: 12000,
       sellPrice: 20000,
       currentStock: 40,
       minStock: 10,
       defaultShelfLifeDays: 10,
+      imageUrl: "https://images.unsplash.com/photo-1571575173700-afb9492e6a50?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-007",
-      name: "Anggur Merah Import",
+      name: "Anggur",
       unit: "Kg",
       defaultBuyPrice: 65000,
       sellPrice: 95000,
       currentStock: 15,
       minStock: 5,
       defaultShelfLifeDays: 14,
+      imageUrl: "https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-008",
-      name: "Naga Merah Super",
+      name: "Buah Naga",
       unit: "Kg",
       defaultBuyPrice: 18000,
       sellPrice: 28000,
       currentStock: 20,
       minStock: 5,
       defaultShelfLifeDays: 8,
+      imageUrl: "https://images.unsplash.com/photo-1527325678964-54921661f888?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-009",
-      name: "Alpukat Miki",
+      name: "Alpukat",
       unit: "Kg",
       defaultBuyPrice: 30000,
       sellPrice: 48000,
       currentStock: 4, // Low stock demo
       minStock: 10,
       defaultShelfLifeDays: 6,
+      imageUrl: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80",
       status: "ACTIVE" as const,
     },
     {
       code: "FRU-010",
-      name: "Salak Pondoh Super",
+      name: "Salak",
       unit: "Kg",
       defaultBuyPrice: 12000,
       sellPrice: 20000,
       currentStock: 25,
       minStock: 5,
       defaultShelfLifeDays: 10,
+      imageUrl: "https://images.unsplash.com/photo-1740637275444-6b6dc6ad809f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       status: "ACTIVE" as const,
     },
   ];
@@ -212,7 +222,7 @@ async function main() {
     return d;
   };
 
-  // Batches for Apel Fuji
+  // Batches for Apel
   const batchApel1 = await db.stockBatch.create({
     data: {
       batchNumber: "BATCH-APEL-001",
@@ -247,7 +257,7 @@ async function main() {
     },
   });
 
-  // Batches for Jeruk Medan
+  // Batches for Jeruk
   const batchJeruk1 = await db.stockBatch.create({
     data: {
       batchNumber: "BATCH-JRK-001",
@@ -264,7 +274,7 @@ async function main() {
     },
   });
 
-  // Batches for Mangga Harum Manis (Including an EXPIRED batch for testing)
+  // Batches for Mangga (Including an EXPIRED batch for testing)
   const batchMangga1 = await db.stockBatch.create({
     data: {
       batchNumber: "BATCH-MGG-001",
@@ -397,21 +407,21 @@ async function main() {
       {
         type: "EXPIRY_WARNING",
         title: "Peringatan Masa Simpan",
-        message: "Apel Fuji (Batch BATCH-APEL-002) akan melewati masa simpan dalam 2 hari.",
+        message: "Apel (Batch BATCH-APEL-002) akan melewati masa simpan dalam 2 hari.",
         isRead: false,
         link: "/stok",
       },
       {
         type: "EXPIRED",
         title: "Buah Melewati Masa Simpan",
-        message: "Mangga Harum Manis (Batch BATCH-MGG-001) telah melewati batas masa simpan!",
+        message: "Mangga (Batch BATCH-MGG-001) telah melewati batas masa simpan!",
         isRead: false,
         link: "/stok",
       },
       {
         type: "LOW_STOCK",
         title: "Stok Menipis",
-        message: "Stok Alpukat Miki tersisa 4 Kg (di bawah minimum stok 10 Kg).",
+        message: "Stok Alpukat tersisa 4 Kg (di bawah minimum stok 10 Kg).",
         isRead: false,
         link: "/stok",
       },
